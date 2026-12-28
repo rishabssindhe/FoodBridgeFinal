@@ -1,0 +1,374 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =====================================================
+   FoodSetu — global styles
+   Tokens live in tailwind.config.js. This file only holds
+   what Tailwind utilities can't express: page surface,
+   shared control states, and the dark theme.
+   (Dark mode is still toggled by ThemeContext via html.dark)
+===================================================== */
+
+:root {
+  --bg: #f3f4ee;
+  --surface: #ffffff;
+  --surface-2: #f8f9f5;
+  --line: #dfe2d9;
+  --ink: #171b16;
+  --muted: #555d51;
+  --brand: #1f6547;
+  --brand-ink: #184f38;
+  --marigold: #f2b21d;
+}
+
+html.dark {
+  --bg: #0c1511;
+  --surface: #14201a;
+  --surface-2: #101a15;
+  --line: #26362d;
+  --ink: #e9f0ea;
+  --muted: #9db0a3;
+  --brand: #4fa57c;
+  --brand-ink: #8fd1ae;
+}
+
+html {
+  color-scheme: light;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: 'Bricolage Grotesque', 'Instrument Sans', ui-sans-serif, sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+::selection {
+  background: #f8c74a;
+  color: #171b16;
+}
+
+/* ---------- Keyboard focus ---------- */
+:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+/* ---------- Page surfaces ---------- */
+.min-h-screen.bg-green-50,
+.min-h-screen.bg-gray-50,
+.min-h-screen.bg-slate-50 {
+  background-color: var(--bg);
+}
+
+/* Cards: hairline border instead of floating drop shadows */
+.bg-white.rounded-2xl,
+.bg-white.rounded-xl,
+.bg-white.rounded-lg {
+  border: 1px solid var(--line);
+}
+.bg-white.shadow-sm,
+.bg-white.shadow-md {
+  box-shadow: none;
+}
+.shadow-sm.transition-shadow:hover {
+  box-shadow: 0 8px 22px -14px rgb(23 27 22 / 0.35);
+}
+.bg-white.shadow-xl {
+  border-color: transparent;
+}
+
+/* Sticky top bars */
+.sticky.top-0.bg-white {
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
+/* Modal backdrop */
+.fixed.inset-0.bg-black\/50 {
+  background-color: rgb(14 28 21 / 0.55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+/* Labels were shouting; keep them quiet */
+.uppercase {
+  text-transform: none;
+}
+
+/* Decorative emoji tiles that were emptied by the redesign */
+.text-4xl:empty,
+.text-3xl:empty {
+  display: none;
+}
+
+/* ---------- Buttons ---------- */
+button {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+    transform 0.12s ease, opacity 0.15s ease;
+}
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button.bg-green-600,
+button.bg-green-700 {
+  letter-spacing: 0.005em;
+}
+button.bg-green-600:not(:disabled):hover {
+  background-color: #184f38;
+}
+button.border-2.border-green-600 {
+  border-width: 1.5px;
+}
+
+/* ---------- Form controls ---------- */
+input:not([type='checkbox']):not([type='radio']):not([type='file']),
+select,
+textarea {
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input:not([type='checkbox']):not([type='radio']):not([type='file']):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+  outline: none;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #8d9588;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: #1f6547;
+}
+
+/* ---------- Tables ---------- */
+table {
+  border-collapse: collapse;
+}
+th {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- Leaflet map polish ---------- */
+.leaflet-container {
+  font-family: inherit;
+  border-radius: 14px;
+  background: #e8ece3;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  box-shadow: 0 14px 30px -14px rgb(23 27 22 / 0.4);
+}
+
+/* ---------- Floating theme toggle ---------- */
+.theme-toggle-floating {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 8px 22px -10px rgb(23 27 22 / 0.35);
+}
+.theme-toggle-floating:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+/* =====================================================
+   Landing / auth helpers
+===================================================== */
+.fs-grain {
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.fs-rise {
+  animation: fs-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes fs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fs-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+.fs-route {
+  stroke-dasharray: 7 7;
+  animation: fs-dash 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  button,
+  .fs-rise,
+  .fs-route {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =====================================================
+   DARK THEME
+   The pages are written with light Tailwind classes, so
+   dark mode re-maps those classes onto the dark palette.
+===================================================== */
+html.dark .bg-white,
+html.dark .bg-gray-50,
+html.dark .bg-slate-50 {
+  background-color: var(--surface) !important;
+}
+html.dark .bg-gray-100,
+html.dark .bg-slate-100,
+html.dark .bg-gray-200 {
+  background-color: #1c2b23 !important;
+}
+html.dark .min-h-screen {
+  background-color: var(--bg) !important;
+}
+
+/* Tinted status panels become translucent tints */
+html.dark .bg-green-50,
+html.dark .bg-green-100 { background-color: rgb(79 165 124 / 0.14) !important; }
+html.dark .bg-blue-50,
+html.dark .bg-blue-100 { background-color: rgb(92 143 195 / 0.15) !important; }
+html.dark .bg-red-50,
+html.dark .bg-red-100 { background-color: rgb(219 106 94 / 0.15) !important; }
+html.dark .bg-yellow-50,
+html.dark .bg-yellow-100,
+html.dark .bg-amber-50,
+html.dark .bg-amber-100 { background-color: rgb(242 178 29 / 0.14) !important; }
+html.dark .bg-orange-50,
+html.dark .bg-orange-100 { background-color: rgb(240 123 52 / 0.15) !important; }
+html.dark .bg-violet-50,
+html.dark .bg-violet-100 { background-color: rgb(154 109 175 / 0.18) !important; }
+html.dark .bg-emerald-50 { background-color: rgb(79 165 124 / 0.14) !important; }
+
+html.dark .text-black,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-slate-900,
+html.dark .text-slate-800 { color: #eef4ef !important; }
+html.dark .text-gray-700,
+html.dark .text-slate-700 { color: #d2ddd5 !important; }
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-slate-600,
+html.dark .text-slate-500 { color: #a3b5a8 !important; }
+html.dark .text-gray-400,
+html.dark .text-slate-400 { color: #7f9286 !important; }
+
+html.dark .text-green-600,
+html.dark .text-green-700,
+html.dark .text-green-800 { color: #8fd1ae !important; }
+html.dark .text-blue-600,
+html.dark .text-blue-700,
+html.dark .text-blue-800 { color: #9cc3ea !important; }
+html.dark .text-red-500,
+html.dark .text-red-600,
+html.dark .text-red-700 { color: #f3a094 !important; }
+html.dark .text-yellow-600,
+html.dark .text-yellow-700,
+html.dark .text-amber-800,
+html.dark .text-orange-600,
+html.dark .text-orange-700 { color: #efc15a !important; }
+html.dark .text-violet-800 { color: #cfa8e0 !important; }
+
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300,
+html.dark .divide-gray-100 > * + * { border-color: var(--line) !important; }
+html.dark .border-green-200,
+html.dark .border-green-300 { border-color: rgb(79 165 124 / 0.35) !important; }
+html.dark .border-blue-200 { border-color: rgb(92 143 195 / 0.4) !important; }
+html.dark .border-red-200 { border-color: rgb(219 106 94 / 0.4) !important; }
+
+html.dark .bg-white.rounded-2xl,
+html.dark .bg-white.rounded-xl,
+html.dark .bg-white.rounded-lg { border-color: var(--line); }
+
+html.dark input:not([type='checkbox']):not([type='radio']):not([type='file']),
+html.dark textarea,
+html.dark select {
+  background-color: var(--surface-2);
+  color: var(--ink);
+  border-color: #33473b;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: #7f9286; }
+html.dark option { background-color: var(--surface); color: var(--ink); }
+
+html.dark table { color: #dbe6de; }
+html.dark th { background-color: #18271f; color: #e9f0ea; }
+html.dark td,
+html.dark th,
+html.dark tr { border-color: var(--line); }
+
+html.dark a:not([class*='text-']) { color: #9cc3ea; }
+html.dark button:disabled { opacity: 0.55; }
+html.dark * { scrollbar-color: #3a5044 var(--bg); }
+html.dark .leaflet-container { background: #16231c; }
+html.dark .sticky.top-0.bg-white { background-color: color-mix(in srgb, var(--surface) 88%, transparent) !important; }
+
+/* Legacy tinted dashboard cards kept for compatibility */
+.dashboard-card-blue { background: #172a40 !important; border: 1px solid #25436b !important; color: #dbe8f6 !important; }
+.dashboard-card-green { background: #0f3324 !important; border: 1px solid #1f6547 !important; color: #d7eadf !important; }
+.dashboard-card-purple { background: #2d1b36 !important; border: 1px solid #543263 !important; color: #eadff0 !important; }
+.dashboard-card-amber { background: #3a2a0b !important; border: 1px solid #8f5c07 !important; color: #feedba !important; }
+.dashboard-card-rose { background: #3d1a16 !important; border: 1px solid #8d2f24 !important; color: #fadcd8 !important; }
+.dashboard-card-cyan { background: #0f3324 !important; border: 1px solid #1f6547 !important; color: #d7eadf !important; }
