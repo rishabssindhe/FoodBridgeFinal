@@ -107,7 +107,9 @@ export default function DonorDashboard() {
 
   // Socket.IO connection and live delivery updates.
   useEffect(() => {
-    const socket = io('http://localhost:5000', {
+    const socket = io(
+  process.env.REACT_APP_SOCKET_URL || 'http://localhost:5000',
+  {
       transports: ['websocket', 'polling'],
     });
 
