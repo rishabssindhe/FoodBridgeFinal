@@ -1,5 +1,5 @@
 
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import api from '../../utils/api';
@@ -36,7 +36,7 @@ export default function DonorDashboard() {
   };
 
   // Save donor GPS coordinates to PostgreSQL.
-  const saveDonorLocation = async (lat, lng) => {
+  const saveDonorLocation = useCallback(async (lat, lng) => {
     const now = Date.now();
 
     if (
@@ -51,31 +51,43 @@ export default function DonorDashboard() {
       return;
     }
 
-    locationSaveInProgressRef.current = true;
+    const persistLocation = async (location) => {
+      locationSaveInProgressRef.current = true;
 
-    try {
-      await api.put('/listings/location', { lat, lng });
-      lastLocationSaveRef.current = Date.now();
-      console.log('Donor location saved:', lat, lng);
-    } catch (err) {
-      console.error(
-        'Failed to save donor location:',
-        err.response?.data || err.message
-      );
-    } finally {
-      locationSaveInProgressRef.current = false;
+      try {
+        await api.put('/listings/location', {
+          lat: location.lat,
+          lng: location.lng,
+        });
 
-      const pending = pendingLocationRef.current;
-      pendingLocationRef.current = null;
+        lastLocationSaveRef.current = Date.now();
+        console.log(
+          'Donor location saved:',
+          location.lat,
+          location.lng
+        );
+      } catch (err) {
+        console.error(
+          'Failed to save donor location:',
+          err.response?.data || err.message
+        );
+      } finally {
+        locationSaveInProgressRef.current = false;
 
-      if (
-        pending &&
-        Date.now() - lastLocationSaveRef.current >= 60000
-      ) {
-        saveDonorLocation(pending.lat, pending.lng);
+        const pending = pendingLocationRef.current;
+        pendingLocationRef.current = null;
+
+        if (
+          pending &&
+          Date.now() - lastLocationSaveRef.current >= 60000
+        ) {
+          void persistLocation(pending);
+        }
       }
-    }
-  };
+    };
+
+    await persistLocation({ lat, lng });
+  }, []);
 
   // Get donor GPS location.
   useEffect(() => {
@@ -103,15 +115,16 @@ export default function DonorDashboard() {
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
-  }, []);
+  }, [saveDonorLocation]);
 
   // Socket.IO connection and live delivery updates.
   useEffect(() => {
     const socket = io(
-  process.env.REACT_APP_SOCKET_URL || 'http://localhost:5000',
-  {
-      transports: ['websocket', 'polling'],
-    });
+      process.env.REACT_APP_SOCKET_URL || 'http://localhost:5000',
+      {
+        transports: ['websocket', 'polling'],
+      }
+    );
 
     socketRef.current = socket;
 
@@ -292,7 +305,6 @@ export default function DonorDashboard() {
       {/* SIDEBAR */}
       <aside className="hidden lg:flex w-[260px] shrink-0 bg-[#153c30] text-white flex-col min-h-screen sticky top-0 h-screen">
 
-        {/* FOODBRIDGE BRAND */}
         <div className="px-6 py-7 border-b border-white/10">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 shrink-0 rounded-xl bg-[#e5f1e8] text-[#153c30] flex items-center justify-center font-black text-lg">
@@ -310,7 +322,6 @@ export default function DonorDashboard() {
           </div>
         </div>
 
-        {/* NAVIGATION */}
         <div className="px-5 py-7">
           <p className="text-[10px] uppercase tracking-[2px] text-green-300 font-bold px-3 mb-4">
             Workspace
@@ -344,7 +355,6 @@ export default function DonorDashboard() {
           </div>
         </div>
 
-        {/* SIDEBAR FOOTER */}
         <div className="mt-auto p-5">
           <div className="rounded-2xl bg-white/10 p-4 mb-4">
             <div className="text-sm font-bold">
@@ -376,7 +386,6 @@ export default function DonorDashboard() {
       {/* MAIN CONTENT */}
       <main className="flex-1 min-w-0">
 
-        {/* TOP BAR */}
         <header className="bg-white border-b border-slate-200 px-5 sm:px-8 lg:px-10 py-4 flex items-center justify-between sticky top-0 z-20">
 
           <div className="flex items-center gap-3">
@@ -423,7 +432,6 @@ export default function DonorDashboard() {
 
         <div className="max-w-[1500px] mx-auto px-5 sm:px-8 lg:px-10 py-8 lg:py-10">
 
-          {/* WELCOME */}
           <section className="flex flex-col xl:flex-row xl:items-center justify-between gap-5 mb-9">
 
             <div>
@@ -552,7 +560,6 @@ export default function DonorDashboard() {
 
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
 
-                {/* ASSIGNED */}
                 {showMap && (
                   <div>
                     <div className="p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -599,7 +606,6 @@ export default function DonorDashboard() {
                   </div>
                 )}
 
-                {/* PICKED UP */}
                 {currentStatus === 'PICKED_UP' && (
                   <div className="p-6 sm:p-8">
                     <div className="flex gap-4 items-start">
@@ -627,7 +633,6 @@ export default function DonorDashboard() {
                   </div>
                 )}
 
-                {/* IN TRANSIT */}
                 {currentStatus === 'IN_TRANSIT' && (
                   <div className="p-6 sm:p-8">
                     <div className="flex gap-4 items-start">
@@ -763,7 +768,6 @@ export default function DonorDashboard() {
             )}
           </section>
 
-          {/* FOOTER */}
           <footer className="mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row justify-between gap-2 text-xs text-slate-400">
             <p>FoodBridge · Connecting surplus food with those in need.</p>
             <p>Every donation makes a difference.</p>
