@@ -47,7 +47,6 @@ function StatCard({ label, value, note, icon, color, background }) {
     <div
       className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${background} p-5 text-white shadow-md transition duration-200 hover:-translate-y-1 hover:shadow-lg`}
     >
-
       <div className="relative flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-white/85">{label}</p>
@@ -259,12 +258,16 @@ function DonutChart({ completed, active }) {
 }
 
 function ContributionPie({ items }) {
-  const contributions = items
-    .map((item) => ({
-      name: item.name,
-      value: Math.max(0, Number(item.foodKg || 0)),
-    }))
-    .filter((item) => item.value > 0);
+  const contributions = useMemo(
+    () =>
+      items
+        .map((item) => ({
+          name: item.name,
+          value: Math.max(0, Number(item.foodKg || 0)),
+        }))
+        .filter((item) => item.value > 0),
+    [items]
+  );
 
   const total = contributions.reduce((sum, item) => sum + item.value, 0);
 
@@ -284,10 +287,12 @@ function ContributionPie({ items }) {
         percent,
       };
     });
-  }, [contributions.map((item) => `${item.name}:${item.value}`).join('|'), total]);
+  }, [contributions, total]);
 
   if (!segments.length) {
-    return <EmptyChart message="Donor contributions will appear once food is delivered." />;
+    return (
+      <EmptyChart message="Donor contributions will appear once food is delivered." />
+    );
   }
 
   const gradient = segments
@@ -418,7 +423,6 @@ export default function AdminImpactReport() {
 
   return (
     <section className="space-y-6">
-      {/* Header */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950 via-emerald-800 to-teal-600 p-6 text-white shadow-lg sm:p-8">
         <div className="absolute -right-12 -top-20 h-64 w-64 rounded-full border-[28px] border-white/10" />
         <div className="absolute -bottom-24 right-40 h-48 w-48 rounded-full bg-teal-300/10" />
@@ -472,7 +476,6 @@ export default function AdminImpactReport() {
         </div>
       ) : report ? (
         <>
-          {/* KPI cards */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="Food delivered"
@@ -521,7 +524,6 @@ export default function AdminImpactReport() {
             />
           </div>
 
-          {/* Monthly bar chart */}
           <Card>
             <ChartHeading
               title="Monthly performance"
@@ -530,7 +532,6 @@ export default function AdminImpactReport() {
             <MonthlyBarChart data={monthlyTrend} />
           </Card>
 
-          {/* Donut and pie charts */}
           <div className="grid gap-4 xl:grid-cols-2">
             <Card>
               <ChartHeading
@@ -556,7 +557,6 @@ export default function AdminImpactReport() {
             </Card>
           </div>
 
-          {/* Ranking charts */}
           <div className="grid gap-4 xl:grid-cols-2">
             <Card>
               <ChartHeading
@@ -575,7 +575,6 @@ export default function AdminImpactReport() {
             </Card>
           </div>
 
-          {/* Footer */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-gradient-to-r from-slate-50 to-emerald-50 p-4">
             <div>
               <p className="text-sm font-bold text-slate-700">
