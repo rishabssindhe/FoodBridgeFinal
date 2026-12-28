@@ -74,7 +74,10 @@ export default function AgentDashboard() {
   useEffect(() => {
     console.log('Connecting Agent socket...');
 
-    socketRef.current = io('http://localhost:5000');
+    socketRef.current = io(
+  process.env.REACT_APP_SOCKET_URL ||
+  'http://localhost:5000'
+);
 
     socketRef.current.on('connect', () => {
       console.log('Agent connected:', socketRef.current.id);
